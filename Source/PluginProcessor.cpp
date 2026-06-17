@@ -61,6 +61,8 @@ bool Project13AudioProcessor::isMidiEffect() const
    #endif
 }
 
+
+
 double Project13AudioProcessor::getTailLengthSeconds() const
 {
     return 0.0;
@@ -129,6 +131,13 @@ bool Project13AudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts
 }
 #endif
 
+juce::AudioProcessorValueTreeState::ParameterLayout Project13AudioProcessor::createParameterLayout()
+{
+    juce::AudioProcessorValueTreeState::ParameterLayout layout;
+
+    return layout;
+}
+
 void Project13AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
@@ -143,6 +152,21 @@ void Project13AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
     // this code if your algorithm always overwrites all the output channels.
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
+    //{DONE}: add APVTS
+	//TODO: create audio parameters for each DSP and add them to the APVTS
+    //TODO: UPDATE dsp HERE from adio paramters
+	//TODO: save/load settings
+    //TODO: save/load dspOrder 
+    //TODO:Drag to reorder GUI
+	//TODO: add GUI for each DSP
+    //TODO: metering
+    //TODO:prepare all dsps
+    //TODO:wet/dry KNOB
+    //TODO: mono & stereo versions
+    //TODO:modulators
+    //TODO:thread-safe filter updating
+    //TODO:pre-post made filtering
+    //TODO:delay module
 
     auto newDSPOrder = DSP_Order();
     //try to pull
