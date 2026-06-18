@@ -87,6 +87,22 @@ public:
     juce::AudioParameterFloat* phaserFeedbackPercent = nullptr;
 	juce::AudioParameterFloat* phaserMixPercent = nullptr;
 
+
+    /*
+    * CHORUS
+    * rate: Hz
+    * depth: 0-1
+    * center delay ms
+    * feedback: -1 to 1
+    * mix: 0-1
+    */
+    juce::AudioParameterFloat* chorusRateHz = nullptr;
+    juce::AudioParameterFloat* chorusDepthPercent = nullptr;
+    juce::AudioParameterFloat* chorusCenterDelayMs = nullptr;
+    juce::AudioParameterFloat* chorusFeedbackPercent = nullptr;
+    juce::AudioParameterFloat* chorusMixPercent = nullptr;
+
+
 private:
 	DSP_Order dspOrder;
 	template <typename DSP>

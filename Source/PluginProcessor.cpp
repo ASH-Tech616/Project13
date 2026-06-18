@@ -15,6 +15,13 @@ auto getPhaserCenterFreqName() { return juce::String("Phaser Center Freq Hz"); }
 auto getPhaserFeedbackName() { return juce::String("Phaser Feedback %"); }
 auto getPhaserMixName() { return juce::String("Phaser Mix %"); }
 
+auto getChorusRateName() { return juce::String("Chorus Rate Hz"); }
+auto getChorusDepthName() { return juce::String("Chorus Depth %"); }
+auto getChorusCenterDelayName() { return juce::String("Chorus Center Delay ms"); }
+auto getChorusFeedbackName() { return juce::String("Chorus Feedback %"); }
+auto getChorusMixName() { return juce::String("Chorus Mix %"); }
+
+
 //==============================================================================
 Project13AudioProcessor::Project13AudioProcessor()
 #ifndef JucePlugin_PreferredChannelConfigurations
@@ -28,27 +35,40 @@ Project13AudioProcessor::Project13AudioProcessor()
                        )
 #endif
 {
-    auto phaserParams = std::array
+    auto floatParams = std::array
     {
 		&phaserRateHz,
 		&phaserDepthPercent,
 		&phaserCenterFreqHz,
 		&phaserFeedbackPercent,
-		&phaserMixPercent
+		&phaserMixPercent,
+
+        &chorusRateHz,
+        &chorusDepthPercent,
+        &chorusCenterDelayMs,
+        &chorusFeedbackPercent,
+        &chorusMixPercent,
+
     };
-	auto phaserFuncs = std::array
+	auto floatNameFuncs = std::array
 	{
 		&getPhaserRateName,
 		&getPhaserDepthName,
 		&getPhaserCenterFreqName,
 		&getPhaserFeedbackName,
-		&getPhaserMixName
+		&getPhaserMixName,
+
+		&getChorusRateName,
+		&getChorusDepthName,
+		&getChorusCenterDelayName,
+		&getChorusFeedbackName,
+		&getChorusMixName,
 	};
 
-    for (size_t i = 0; i < phaserParams.size(); ++i)
+    for (size_t i = 0; i < floatParams.size(); ++i)
     {
-        auto ptrToParamPtr = phaserParams[i];
-		*ptrToParamPtr = dynamic_cast<juce::AudioParameterFloat*>(apvts.getParameter(phaserFuncs[i]()));
+        auto ptrToParamPtr = floatParams[i];
+		*ptrToParamPtr = dynamic_cast<juce::AudioParameterFloat*>(apvts.getParameter(floatNameFuncs[i]()));
 		jassert(*ptrToParamPtr != nullptr);
     }
 }
@@ -207,6 +227,60 @@ juce::AudioProcessorValueTreeState::ParameterLayout Project13AudioProcessor::cre
 		"Hz"));
 	//phaser mix 0-1
 	name = getPhaserMixName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(0.01f, 1.f, 0.01f, 1.f),
+		0.05f,
+		"%"));
+
+    /*
+     * CHORUS
+     * rate: Hz
+     * depth: 0-1
+     * center delay ms : (1 to 100)
+     * feedback: -1 to 1
+     * mix: 0-1
+     */
+
+    //RATE: Hz
+	name = getChorusRateName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(0.01f, 2.f, 0.01f, 1.f),
+		0.2f,
+		"Hz"));
+
+	//DEPTH: 0-1
+	name = getChorusDepthName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(0.01f, 1.f, 0.01f, 1.f),
+		0.05f,
+		"%"));
+
+	//CENTER DELAY: 1-100 milliseconds
+	name = getChorusCenterDelayName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(1.f, 100.f, 0.1f, 1.f),
+		7.f,
+		"ms"));
+
+	//FEEDBACK: -1 to 1
+	name = getChorusFeedbackName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(-1.f, 1.f, 0.01f, 1.f),
+		0.0f,
+		"%"));
+
+	//MIX: 0-1
+	name = getChorusMixName();
 	layout.add(std::make_unique<juce::AudioParameterFloat>(
 		juce::ParameterID{ name, versionHint },
 		name,
