@@ -72,6 +72,21 @@ public:
 
     using DSP_Order = std::array<DSP_Option, static_cast<size_t>(DSP_Option::END_OF_LIST)>;
 	SimpleMBComp::Fifo<DSP_Order, 1> dspOrderFifo;
+
+    /*
+    * phaser:
+	* rate: Hz
+	* depth: 0-1
+	* centerFrequency: Hz
+	* feedback: -1 to 1
+	* mix: 0-1
+    */
+	juce::AudioParameterFloat* phaserRateHz = nullptr;
+	juce::AudioParameterFloat* phaserCenterFreqHz = nullptr;
+	juce::AudioParameterFloat* phaserDepthPercent = nullptr;
+    juce::AudioParameterFloat* phaserFeedbackPercent = nullptr;
+	juce::AudioParameterFloat* phaserMixPercent = nullptr;
+
 private:
 	DSP_Order dspOrder;
 	template <typename DSP>

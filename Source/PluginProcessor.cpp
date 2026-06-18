@@ -9,6 +9,12 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
+auto getPhaserRateName() { return juce::String("Phaser Rate Hz"); }
+auto getPhaserDepthName() { return juce::String("Phaser Depth %"); }
+auto getPhaserCenterFreqName() { return juce::String("Phaser Center Freq Hz"); }
+auto getPhaserFeedbackName() { return juce::String("Phaser Feedback %"); }
+auto getPhaserMixName() { return juce::String("Phaser Mix %"); }
+
 //==============================================================================
 Project13AudioProcessor::Project13AudioProcessor()
 #ifndef JucePlugin_PreferredChannelConfigurations
@@ -22,6 +28,29 @@ Project13AudioProcessor::Project13AudioProcessor()
                        )
 #endif
 {
+    auto phaserParams = std::array
+    {
+		&phaserRateHz,
+		&phaserDepthPercent,
+		&phaserCenterFreqHz,
+		&phaserFeedbackPercent,
+		&phaserMixPercent
+    };
+	auto phaserFuncs = std::array
+	{
+		&getPhaserRateName,
+		&getPhaserDepthName,
+		&getPhaserCenterFreqName,
+		&getPhaserFeedbackName,
+		&getPhaserMixName
+	};
+
+    for (size_t i = 0; i < phaserParams.size(); ++i)
+    {
+        auto ptrToParamPtr = phaserParams[i];
+		*ptrToParamPtr = dynamic_cast<juce::AudioParameterFloat*>(apvts.getParameter(phaserFuncs[i]()));
+		jassert(*ptrToParamPtr != nullptr);
+    }
 }
 
 Project13AudioProcessor::~Project13AudioProcessor()
@@ -135,6 +164,56 @@ juce::AudioProcessorValueTreeState::ParameterLayout Project13AudioProcessor::cre
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
+	const int versionHint = 1;
+    /*
+     * phaser:
+     * rate: Hz
+     * depth: 0-1
+     * centerFrequency: Hz
+     * feedback: -1 to 1
+     * mix: 0-1
+     */
+
+	auto name = getPhaserRateName();
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{ name, versionHint },
+        name,
+        juce::NormalisableRange<float>(0.01f,2.f,0.01f,1.f),
+        0.2f,
+        "Hz"));
+	//phaser depth
+	name = getPhaserDepthName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(0.f, 1.f, 0.01f, 1.f),
+		0.05f,
+		"%"));
+	//phaser feedback
+	name = getPhaserFeedbackName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(-1.f, 1.f, 0.01f, 1.f),
+		0.0f,
+		"%"));
+	//phaser center frequency
+	name = getPhaserCenterFreqName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(100.f, 1000.f, 1.f, 1.f),
+		500.f,
+		"Hz"));
+	//phaser mix 0-1
+	name = getPhaserMixName();
+	layout.add(std::make_unique<juce::AudioParameterFloat>(
+		juce::ParameterID{ name, versionHint },
+		name,
+		juce::NormalisableRange<float>(0.01f, 1.f, 0.01f, 1.f),
+		0.05f,
+		"%"));
+
     return layout;
 }
 
@@ -215,19 +294,6 @@ void Project13AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
         {
             dspPointers[i]->process(context);
         }
-    }
-
-    // This is the place where you'd normally do the guts of your plugin's
-    // audio processing...
-    // Make sure to reset the state if your inner loop is processing
-    // the samples and the outer loop is handling the channels.
-    // Alternatively, you can process the samples with the channels
-    // interleaved by keeping the same state.
-    for (int channel = 0; channel < totalNumInputChannels; ++channel)
-    {
-        auto* channelData = buffer.getWritePointer (channel);
-
-        // ..do something to the data...
     }
 }
 
